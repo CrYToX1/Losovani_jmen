@@ -1,120 +1,46 @@
 <!DOCTYPE html>
-<html lang="cs" data-theme="light">
+<html lang="cs">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Losování k ústnímu zkoušení</title>
+  <title>Žákovská aréna</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-container">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🎓</span>
-        <div>
-          <h1>Losování k ústnímu zkoušení</h1>
-          <small id="statusSummary">Načítání...</small>
+  <main class="container">
+    <div class="layout">
+      <section class="arena-panel" id="arenaPanel">
+        <canvas id="arenaCanvas" width="840" height="520"></canvas>
+        <div class="controls">
+          <button id="startBtn" type="button">Start souboje</button>
+          <button id="resetBtn" type="button">Reset</button>
+          <button id="fullscreenBtn" type="button">Celá obrazovka</button>
         </div>
-      </div>
+        <div id="winnerBox" class="winner-box" hidden></div>
 
-      <div class="topbar-controls">
-        <select id="classSelect" aria-label="Výběr třídy"></select>
-        <button id="addClassBtn" type="button" title="Přidat novou třídu">+ Třída</button>
-        <button id="deleteClassBtn" type="button" class="btn-danger" title="Smazat aktuální třídu">Smazat třídu</button>
-        <button id="themeBtn" type="button" title="Přepnout světlý/tmavý režim">🌙 Tmavý</button>
-        <button id="fullscreenBtn" type="button" title="Celá obrazovka pro promítání">⛶ Celá obrazovka</button>
-      </div>
-    </header>
-
-    <main class="grid-main">
-      <!-- Levý sloupec: Losování a historie -->
-      <div>
-        <section class="card" aria-labelledby="drawHeading">
-          <div class="card-header">
-            <h2 id="drawHeading">Losovací box</h2>
-            <span class="stats" id="poolStats">Zbývá: 0 / 0</span>
-          </div>
-
-          <div class="stage" id="drawStage" aria-live="polite">
-            <div class="winner-label" id="stageLabel">Připraveno k losování</div>
-            <div class="winner-name" id="stageName">Kdo půjde na řadu?</div>
-            <div class="question-box" id="stageQuestion" hidden></div>
-          </div>
-
-          <div class="draw-actions">
-            <button id="drawBtn" type="button" class="btn-primary btn-draw">🎲 Vylosovat studenta</button>
-            <button id="resetRoundBtn" type="button">🔄 Resetovat losování</button>
-          </div>
-
-          <div class="options-bar">
-            <label class="checkbox-label">
-              <input type="checkbox" id="excludeDrawnCheckbox" checked />
-              Vyřadit již vylosované studenty
-            </label>
-
-            <label class="checkbox-label">
-              <input type="checkbox" id="drawQuestionCheckbox" />
-              Losovat i maturitní / zkouškovou otázku
-            </label>
-
-            <label class="checkbox-label">
-              <input type="checkbox" id="soundEnabledCheckbox" checked />
-              Zvukové efekty
-            </label>
-          </div>
-
-          <div class="settings-grid">
-            <div class="field-group">
-              <label for="durationInput">Délka animace (sekundy)</label>
-              <input type="number" id="durationInput" min="0.5" max="10" step="0.5" value="2" />
-            </div>
-
-            <div class="field-group">
-              <label for="questionCountInput">Počet otázek (1 až N)</label>
-              <input type="number" id="questionCountInput" min="1" max="100" step="1" value="25" />
-            </div>
-          </div>
+        <section class="eliminated-section" aria-label="Vypadlí žáci">
+          <h3>Vypadli ze souboje</h3>
+          <ul id="eliminatedList" class="eliminated-list">
+            <li class="eliminated-empty">Zatím nikdo nevypadl.</li>
+          </ul>
         </section>
-
-        <section class="card" aria-labelledby="historyHeading">
-          <div class="card-header">
-            <h2 id="historyHeading">Historie vylosovaných</h2>
-            <button id="clearHistoryBtn" type="button" class="btn-sm btn-danger">Vymazat historii</button>
-          </div>
-          <ul class="history-list" id="historyList"></ul>
-        </section>
-      </div>
-
-      <!-- Pravý sloupec: Správa studentů -->
-      <section class="card" aria-labelledby="studentsHeading">
-        <div class="card-header">
-          <h2 id="studentsHeading">Seznam studentů</h2>
-          <div class="header-actions">
-            <button id="importCsvBtn" type="button" class="btn-sm">📄 Import CSV</button>
-            <input type="file" id="csvFileInput" accept=".csv,text/csv" class="sr-only-file" />
-          </div>
-        </div>
-
-        <form id="addStudentForm" class="row-inline">
-          <input type="text" id="newStudentInput" placeholder="Jméno a příjmení studenta..." autocomplete="off" />
-          <button type="submit" class="btn-primary">Přidat</button>
-        </form>
-
-        <ul class="student-list" id="studentList"></ul>
-
-        <div class="bulk-area">
-          <div class="field-group">
-            <label for="bulkStudentsInput">Hromadné vložení seznamu (každý student na nový řádek nebo oddělený středníkem)</label>
-            <textarea id="bulkStudentsInput" placeholder="Např.:&#10;Tereza Svobodová&#10;Jakub Dvořák&#10;Klára Černá"></textarea>
-          </div>
-          <div class="row-inline">
-            <button id="bulkAddBtn" type="button" class="btn-primary btn-sm">Vložit seznam</button>
-            <button id="clearStudentsBtn" type="button" class="btn-danger btn-sm">Smazat všechny v třídě</button>
-          </div>
-        </div>
       </section>
-    </main>
-  </div>
+
+      <aside class="students-panel">
+        <h2>Žáci v aréně</h2>
+        <form id="addStudentForm" class="add-form">
+          <input
+            id="studentInput"
+            type="text"
+            placeholder="Jméno a příjmení..."
+            autocomplete="off"
+          />
+          <button type="submit">Přidat</button>
+        </form>
+        <ul id="studentList" class="student-list"></ul>
+      </aside>
+    </div>
+  </main>
 
   <script type="module" src="js/app.js"></script>
 </body>
